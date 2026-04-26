@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkyDesk — All Bookings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:    #0d0d12;
+    --sky:    #0057ff;
+    --sky-lt: #e8f0ff;
+    --mist:   #f4f5f8;
+    --line:   #e2e4ea;
+    --paid:   #00c48c;
+    --paid-bg:#e6faf4;
+    --warn:   #ff6b35;
+    --white:  #ffffff;
+    --r:      10px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--mist);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  nav {
+    background: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2.5rem;
+    height: 64px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.35rem;
+    color: var(--white);
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--sky); }
+  nav a {
+    color: #8899bb; text-decoration: none;
+    font-size: .875rem; font-weight: 500; transition: color .2s;
+  }
+  nav a:hover, nav a.active { color: var(--white); }
+  .nav-links { display: flex; gap: 2rem; }
+
+  .hero {
+    background: linear-gradient(135deg, #0d0d12 0%, #0a1a3d 60%, #0057ff22 100%);
+    color: var(--white);
+    padding: 3rem 2.5rem 2.5rem;
+    border-bottom: 1px solid #1a2244;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    letter-spacing: -1px;
+    margin-bottom: .4rem;
+  }
+  .hero p { color: #8899bb; font-size: .9rem; }
+
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  .count {
+    font-size: .82rem;
+    color: #889;
+    font-weight: 500;
+  }
+  .count strong { color: var(--ink); }
+
+  .btn-new {
+    background: var(--sky);
+    color: var(--white);
+    text-decoration: none;
+    padding: .5rem 1.2rem;
+    border-radius: 7px;
+    font-family: 'Syne', sans-serif;
+    font-size: .8rem;
+    font-weight: 700;
+    transition: background .2s;
+    letter-spacing: .02em;
+  }
+  .btn-new:hover { background: #0046d6; }
+
+  .card {
+    background: var(--white);
+    border-radius: var(--r);
+    overflow: hidden;
+    box-shadow: 0 2px 16px rgba(0,0,0,.06);
+  }
+
+  .table-wrap { overflow-x: auto; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .83rem; white-space: nowrap; }
+  thead {
+    background: var(--ink);
+    color: var(--white);
+    text-transform: uppercase;
+    font-family: 'Syne', sans-serif;
+    font-size: .68rem;
+    letter-spacing: .08em;
+  }
+  th, td { padding: .85rem 1rem; text-align: left; }
+  thead th { font-weight: 600; }
+  tbody tr { border-bottom: 1px solid var(--line); transition: background .15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--sky-lt); }
+
+  .booking-id {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    color: var(--sky);
+    font-size: .85rem;
+  }
+
+  .passenger-name { font-weight: 600; }
+  .passenger-email { color: #889; font-size: .78rem; display: block; }
+
+  .flight-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .route-cell {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+  }
+  .code {
+    background: var(--sky-lt);
+    color: var(--sky);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Syne', sans-serif;
+    font-size: .75rem;
+    font-weight: 700;
+  }
+  .arrow { color: #aab; }
+
+  .dt { font-size: .8rem; }
+  .dt strong { display: block; color: var(--ink); font-weight: 500; }
+  .dt span { color: #889; }
+
+  .airline-badge {
+    display: inline-block;
+    background: var(--mist);
+    border: 1px solid var(--line);
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: .75rem;
+    font-weight: 500;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: .75rem;
+    font-weight: 600;
+  }
+  .status-badge.paid {
+    background: var(--paid-bg);
+    color: var(--paid);
+  }
+  .status-badge.pending {
+    background: #fff4ef;
+    color: var(--warn);
+  }
+
+  .amount {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: .9rem;
+  }
+
+  .method {
+    font-size: .78rem;
+    color: #668;
+    font-weight: 500;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 3.5rem;
+    color: #8899bb;
+  }
+  .empty p { font-size: .9rem; margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Sky<span>Desk</span></div>
+  <div class="nav-links">
+    <a href="/flights">Flights</a>
+    <a href="/bookings" class="active">My Bookings</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>All Bookings</h1>
+  <p>Complete reservation records across all passengers and flights.</p>
+</div>
+
+<div class="wrap">
+  <div class="toolbar">
+    <div class="count">
+      Showing <strong>{{ bookings|length }}</strong> booking{{ 's' if bookings|length != 1 else '' }}
+    </div>
+    <a class="btn-new" href="/flights">+ New Booking</a>
+  </div>
+
+  <div class="card">
+    {% if bookings %}
+    <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Booking ID</th>
+          <th>Passenger</th>
+          <th>Flight</th>
+          <th>Route</th>
+          <th>Departure</th>
+          <th>Arrival</th>
+          <th>Airline</th>
+          <th>Amount</th>
+          <th>Payment</th>
+          <th>Transacted</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td><span class="booking-id">#{{ b.BookingID }}</span></td>
+          <td>
+            <span class="passenger-name">{{ b.FirstName }} {{ b.LastName }}</span>
+            <span class="passenger-email">{{ b.Email }}</span>
+          </td>
+          <td><span class="flight-num">{{ b.FlightNumber }}</span></td>
+          <td>
+            <div class="route-cell">
+              <span class="code">{{ b.OriginCode }}</span>
+              <span>{{ b.OriginName }}</span>
+              <span class="arrow">→</span>
+              <span class="code">{{ b.DestinationCode }}</span>
+              <span>{{ b.DestinationName }}</span>
+            </div>
+          </td>
+          <td>
+            <div class="dt">
+              <strong>{{ b.DepartureDateTime.strftime('%d %b %Y') }}</strong>
+              <span>{{ b.DepartureDateTime.strftime('%H:%M') }}</span>
+            </div>
+          </td>
+          <td>
+            <div class="dt">
+              <strong>{{ b.ArrivalDateTime.strftime('%d %b %Y') }}</strong>
+              <span>{{ b.ArrivalDateTime.strftime('%H:%M') }}</span>
+            </div>
+          </td>
+          <td><span class="airline-badge">{{ b.AirlineName }}</span></td>
+          <td><span class="amount">₹{{ "%.2f"|format(b.Amount) }}</span></td>
+          <td><span class="method">{{ b.PaymentMethod }}</span></td>
+          <td>
+            <div class="dt">
+              <strong>{{ b.TransactionDateTime.strftime('%d %b %Y') }}</strong>
+              <span>{{ b.TransactionDateTime.strftime('%H:%M') }}</span>
+            </div>
+          </td>
+          <td>
+            <span class="status-badge {{ b.PaymentStatus|lower }}">
+              {% if b.PaymentStatus == 'Paid' %}✓{% else %}⏳{% endif %}
+              {{ b.PaymentStatus }}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}
+      <div class="empty">
+        <p>No bookings found yet.</p>
+        <a class="btn-new" href="/flights">Browse Flights →</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+</body>
+</html>

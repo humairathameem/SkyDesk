@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkyDesk — Book Flight</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:    #0d0d12;
+    --sky:    #0057ff;
+    --sky-lt: #e8f0ff;
+    --mist:   #f4f5f8;
+    --line:   #e2e4ea;
+    --paid:   #00c48c;
+    --white:  #ffffff;
+    --r:      10px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--mist);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  nav {
+    background: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2.5rem;
+    height: 64px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.35rem;
+    color: var(--white);
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--sky); }
+  nav a {
+    color: #8899bb; text-decoration: none;
+    font-size: .875rem; font-weight: 500; transition: color .2s;
+  }
+  nav a:hover { color: var(--white); }
+  .nav-links { display: flex; gap: 2rem; }
+
+  .hero {
+    background: linear-gradient(135deg, #0d0d12 0%, #0a1a3d 60%, #0057ff22 100%);
+    color: var(--white);
+    padding: 3rem 2.5rem 2.5rem;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    letter-spacing: -1px;
+    margin-bottom: .4rem;
+  }
+  .hero p { color: #8899bb; font-size: .9rem; }
+
+  .wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .card {
+    background: var(--white);
+    border-radius: var(--r);
+    padding: 1.5rem;
+    box-shadow: 0 2px 16px rgba(0,0,0,.06);
+  }
+
+  /* ── FLIGHT SUMMARY ── */
+  .flight-summary h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 1.2rem;
+    color: var(--sky);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    font-size: .75rem;
+  }
+  .flight-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -1px;
+    margin-bottom: .25rem;
+  }
+  .airline-name {
+    color: #668;
+    font-size: .85rem;
+    margin-bottom: 1.2rem;
+  }
+  .route-block {
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    border-top: 1px solid var(--line);
+    padding-top: 1rem;
+    margin-top: .5rem;
+  }
+  .route-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: .85rem;
+  }
+  .route-label { color: #889; font-size: .75rem; }
+  .route-value { font-weight: 500; }
+  .code-pill {
+    background: var(--sky-lt);
+    color: var(--sky);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: .8rem;
+    margin-right: 4px;
+  }
+  .arrow-big { color: var(--sky); font-size: 1.2rem; }
+
+  /* ── FORM ── */
+  .form-card h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: .75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--sky);
+    margin-bottom: 1.2rem;
+  }
+  .section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: #aab;
+    margin: 1.2rem 0 .6rem;
+    padding-bottom: .4rem;
+    border-bottom: 1px solid var(--line);
+    font-weight: 600;
+  }
+  .section-label:first-of-type { margin-top: 0; }
+
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+
+  .field { display: flex; flex-direction: column; gap: .35rem; margin-bottom: .8rem; }
+  .field label { font-size: .78rem; font-weight: 500; color: #556; }
+  .field input, .field select {
+    border: 1.5px solid var(--line);
+    border-radius: 7px;
+    padding: .6rem .85rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .875rem;
+    color: var(--ink);
+    background: var(--white);
+    transition: border-color .2s, box-shadow .2s;
+    outline: none;
+    width: 100%;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--sky);
+    box-shadow: 0 0 0 3px rgba(0,87,255,.1);
+  }
+
+  .submit-btn {
+    width: 100%;
+    margin-top: 1.2rem;
+    background: var(--sky);
+    color: var(--white);
+    border: none;
+    padding: .85rem;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: .95rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: .02em;
+    transition: background .2s, transform .1s;
+  }
+  .submit-btn:hover { background: #0046d6; transform: translateY(-1px); }
+  .submit-btn:active { transform: none; }
+
+  .back-link {
+    display: inline-block;
+    margin-top: 1rem;
+    color: var(--sky);
+    font-size: .83rem;
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .back-link:hover { text-decoration: underline; }
+
+  @media (max-width: 680px) {
+    .wrap { grid-template-columns: 1fr; }
+    .row-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Sky<span>Desk</span></div>
+  <div class="nav-links">
+    <a href="/flights">Flights</a>
+    <a href="/bookings">My Bookings</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>Complete Your Booking</h1>
+  <p>Fill in your details and payment to confirm the reservation.</p>
+</div>
+
+<div class="wrap">
+
+  <!-- Flight Summary -->
+  {% if flight %}
+  <div class="card flight-summary">
+    <h2>Your Flight</h2>
+    <div class="flight-num">{{ flight.FlightNumber }}</div>
+    <div class="airline-name">{{ flight.AirlineName }}</div>
+    <div class="route-block">
+      <div class="route-row">
+        <span class="route-label">From</span>
+        <span class="route-value">
+          <span class="code-pill">ORG</span>{{ flight.OriginName }}
+        </span>
+      </div>
+      <div style="text-align:center; color:var(--sky); font-size:1.4rem;">↓</div>
+      <div class="route-row">
+        <span class="route-label">To</span>
+        <span class="route-value">
+          <span class="code-pill">DST</span>{{ flight.DestinationName }}
+        </span>
+      </div>
+      <div class="route-row" style="margin-top:.5rem; border-top:1px solid var(--line); padding-top:.7rem;">
+        <span class="route-label">Departure</span>
+        <span class="route-value">{{ flight.DepartureDateTime.strftime('%d %b %Y, %H:%M') }}</span>
+      </div>
+      <div class="route-row">
+        <span class="route-label">Arrival</span>
+        <span class="route-value">{{ flight.ArrivalDateTime.strftime('%d %b %Y, %H:%M') }}</span>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Combined Form -->
+  <div class="card form-card">
+    <h2>Passenger &amp; Payment Details</h2>
+
+    <form method="POST" action="/book">
+      <input type="hidden" name="flight_id" value="{{ flight.FlightID if flight else '' }}">
+
+      <div class="section-label">Passenger Information</div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="first_name">First Name</label>
+          <input type="text" id="first_name" name="first_name" placeholder="Arjun" required>
+        </div>
+        <div class="field">
+          <label for="last_name">Last Name</label>
+          <input type="text" id="last_name" name="last_name" placeholder="Sharma" required>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="arjun@email.com" required>
+      </div>
+
+      <div class="field">
+        <label for="passport_number">Passport Number</label>
+        <input type="text" id="passport_number" name="passport_number" placeholder="P1234567" required>
+      </div>
+
+      <div class="section-label">Payment Details</div>
+
+      <div class="field">
+        <label for="payment_method">Payment Method</label>
+        <select id="payment_method" name="payment_method" required>
+          <option value="" disabled selected>Select method</option>
+          <option value="Credit Card">Credit Card</option>
+          <option value="Debit Card">Debit Card</option>
+          <option value="UPI">UPI</option>
+          <option value="Net Banking">Net Banking</option>
+          <option value="Wallet">Wallet</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="amount">Amount (₹)</label>
+        <input type="number" id="amount" name="amount" placeholder="4500.00" min="1" step="0.01" required>
+      </div>
+
+      <button type="submit" class="submit-btn">Confirm &amp; Pay →</button>
+    </form>
+
+    <a class="back-link" href="/flights">← Back to flights</a>
+  </div>
+
+</div>
+
+</body>
+</html>
